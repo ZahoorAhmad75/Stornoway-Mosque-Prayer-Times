@@ -1,6 +1,6 @@
 # Stornoway Mosque Prayer Times
 
-A live prayer times website for Stornoway Mosque (Stornoway Masjid), Isle of Lewis, Outer Hebrides, Scotland. Built with HTML, CSS and JavaScript.
+A live prayer times website for Stornoway Mosque, Isle of Lewis, Outer Hebrides, Scotland. Built with HTML, CSS and JavaScript.
 
 ## Live Website
 
@@ -8,31 +8,35 @@ https://zahoorahmad75.github.io/Stornoway-Mosque-Prayer-Times/
 
 ## Features
 
-- Today's prayer times (beginning and jamaat) with a live 12-hour clock
-- Next Salaah box with a live countdown to the next prayer and the Jumah jamaat time
+- Today's prayer beginning times, taken from the mosque's prayer timetable, with a live 12-hour clock
+- Next Salaah box with a live countdown to the next prayer
+- Jumah (Friday) jamaat time, with a note that facilities are also available for women
 - The current prayer row is highlighted only while its time is running
-- Sunrise and sunset times from a one-year calendar that repeats every year
+- Daily sunrise and sunset times
 - Monthly prayer timetable with month selector buttons
 - Download the selected month as a PDF and share it from a phone
-- Donations section and a location (map) button
+- Donations section with a contact email, and a location (map) button
 - Responsive layout for desktop and mobile
 
-## How the jamaat times are set
+## How the Prayer Times Work
 
-- Fajr: 30 minutes after the beginning time
-- Zuhr: 2:00 while UK clocks are on BST, 1:00 on GMT (changes on the clock change dates)
-- Asr: 15 minutes after the beginning time
-- Maghrib: same as sunset
-- Isha: 15 minutes after the beginning time
-- Jumah: follows the same rule as Zuhr (2:00 on BST, 1:00 on GMT)
+- All prayer beginning times come from the Stornoway Mosque prayer timetables. They are stored inside `script.js`.
+- Normal years use the annual timetable and leap years use the leap year timetable, so the times repeat every year.
+- UK clock changes (GMT and BST) are adjusted automatically for each year.
+- The website, the monthly table and the downloaded PDF all use the same data.
 
-Please confirm the times with the mosque. The mosque's own announcements are final.
+## Jumah Jamaat
+
+- 1:00 while UK clocks are on GMT
+- 2:00 while UK clocks are on BST
+
+Only the Jumah jamaat time is shown. Please confirm times with the mosque. The mosque's own announcements are final.
 
 ## Technologies Used
 
 - **HTML**: structure of the page
 - **CSS**: styling and layout (the pictures are embedded inside style.css)
-- **JavaScript**: prayer times, clock, countdown, PDF download and share
+- **JavaScript**: timetable data, clock, countdown, PDF download and share
 
 ## How to Run Locally
 
@@ -42,9 +46,14 @@ Please confirm the times with the mosque. The mosque's own announcements are fin
 
 ## How to Update
 
-1. Change the needed file (`index.html`, `style.css` or `script.js`).
-2. Commit and push the change to the `main` branch.
-3. GitHub Pages updates the live website in 1 to 2 minutes.
+1. To change prayer times, edit `NORMAL_YEAR` or `LEAP_YEAR` in `script.js`.
+2. To change the Jumah time, edit `JUMAH_GMT` or `JUMAH_BST` in `script.js`.
+3. Commit and push the change to the `main` branch.
+4. GitHub Pages updates the live website in 1 to 2 minutes.
+
+## Contact
+
+stornowaymasjid@yahoo.com
 
 ## Author
 

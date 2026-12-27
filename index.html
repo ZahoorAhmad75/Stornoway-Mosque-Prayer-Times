@@ -53,7 +53,7 @@
         <div class="light-card">
           <table class="today-table">
             <!-- Beginning = namaz shuru hone ka waqt, Jamaat = masjid mein jamaat ka waqt -->
-            <thead><tr><th>Beginning</th><th></th><th>Jamaat</th></tr></thead>
+            <thead><tr><th>Prayer</th><th>Beginning</th></tr></thead>
             <!-- Panch namazon ki rows script.js yahan bharta hai -->
             <tbody id="todayBody"></tbody>
           </table>
@@ -73,17 +73,19 @@
           <div class="next-name" id="nextName">-</div>                       <!-- agli namaz ka naam -->
           <div class="countdown">Time left: <b id="countdown">--:--:--</b></div>  <!-- kitna waqt baqi -->
           <table class="today-table">
-            <thead><tr><th>Beginning</th><th></th><th>Jamaat</th></tr></thead>
+            <thead><tr><th>Prayer</th><th>Beginning</th></tr></thead>
             <tbody>
-              <tr><td id="nextBegin">-</td><td class="pname">-</td><td id="nextJamaat">-</td></tr>
+              <tr><td class="pname" id="nextPrayer">-</td><td id="nextBegin">-</td></tr>
             </tbody>
           </table>
 
           <!-- Jumah ki jamaat ka time (script.js ke jumahOn function se aata hai) -->
           <div class="sun-bar">
-            <div>Jumah Jamaat<b id="nextJumah">-</b></div>
           </div>
 
+          <div class="sun-bar">
+            <div>Jumah Jamaat<b id="nextJumah">-</b></div>
+          </div>
           <!-- Jumah ke neeche ka note (English mein): khawateen ke liye bhi Jumah ki namaz ki sahulat hai.
                Lafz badalna ho to sirf neeche ka text badlein. -->
           <p class="jumah-note">Note: Jumu'ah (Friday) prayer facilities are also available for women.</p>
@@ -117,8 +119,8 @@
         Donations
       </h2>
 
-        <!-- Masjid ka naam aur pata -->
-        <p class="donate-for">For <b>Stornoway Masjid</b><br>14a James Street, Stornoway, Isle of Lewis HS1 2QS</p>
+        <!-- Mosque ka naam aur pata -->
+        <p class="donate-for">For <b>Stornoway Mosque</b><br>14a James Street, Stornoway, Isle of Lewis HS1 2QS<br><a href="mailto:stornowaymasjid@yahoo.com">stornowaymasjid@yahoo.com</a></p>
 
         <!-- Bank ki details. Har row: label (naam) + value + (agar zaroori ho) Copy button.
              data-copy="..." mein wo text hai jo "Copy" dabane par copy hota hai (script.js ka copy wala hissa). -->
@@ -162,14 +164,8 @@
         <div class="table-scroll">
           <table class="month-table">
             <thead>
-              <!-- Pehli header row: "Beginning" 6 columns par aur "Jamaat" 5 columns par phaila hua hai.
-                   rowspan="2" ka matlab Date ka khana do rows ke barabar ooncha hai. -->
-              <tr><th rowspan="2">Date</th><th colspan="6" class="head-beginning">Beginning</th><th colspan="5" class="head-jamaat">Jamaat</th></tr>
-              <!-- Doosri header row: har column ka naam -->
-              <tr>
-                <th>Fajr</th><th>Sunrise</th><th>Zuhr</th><th>Asr</th><th>Sunset</th><th>Isha</th>
-                <th class="sub-jamaat">Fajr</th><th class="sub-jamaat">Zuhr</th><th class="sub-jamaat">Asr</th><th class="sub-jamaat">Maghrib</th><th class="sub-jamaat">Isha</th>
-              </tr>
+              <tr><th rowspan="2">Date</th><th colspan="6" class="head-beginning">Beginning</th></tr>
+              <tr><th>Fajr</th><th>Sunrise</th><th>Zuhr</th><th>Asr</th><th>Sunset</th><th>Isha</th></tr>
             </thead>
             <!-- Har din ki row script.js yahan bharta hai -->
             <tbody id="monthBody"></tbody>
@@ -179,7 +175,7 @@
     </section>
 
     <!-- Neeche chhota note -->
-    <p class="footnote">Times calculated for latitude 58.21°N (Muslim World League angles, Hanafi Asr, high-latitude angle-based rule), shown in UK local time (auto BST/GMT). Hijri dates are estimated using the tabular Islamic calendar and may differ by a day from local moon-sighting announcements. Jamaat times: Fajr 30 minutes after its beginning; Zuhr at 2:00 while the clocks are on summer time (BST) and at 1:00 on winter time (GMT); Asr and Isha 15 minutes after their beginning; Maghrib at sunset. Jumah follows the same clock rule: 2:00 on summer time (BST) and 1:00 on winter time (GMT). From 28 April to 15 August there is no 'true dawn', so Fajr is taken from the closest northerly location with the same longitude. Please verify with the mosque committee.</p>
+    <p class="footnote">Beginning times from the Stornoway Mosque prayer timetable, shown in UK local time.</p>
 
     <!-- ======== Footer: copyright aur developer ka naam ========
          - Saal (2026) script.js khud bharta hai (id="copyYear"), is liye har saal khud badal jata hai.
