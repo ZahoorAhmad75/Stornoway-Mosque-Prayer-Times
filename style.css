@@ -237,7 +237,7 @@ body::before {
 .donate-for { margin: 0 0 12px; text-align: center; color: #5b3a1a; line-height: 1.5; font-size: clamp(.9rem, 3.6vw, 1.1rem); }   /* "For Stornoway Masjid" aur pata: beech mein, bhoora */
 .donate-for b { color: var(--primary-dark); font-size: 1.15em; }                             /* "Stornoway Masjid" thora bara aur gehra hara */
 .bank-card {                                                                               /* safed card jis mein bank ki details hain */
-  max-width: 640px;                      /* bari screen par bhi bohat chaura nahi hota */
+  max-width: 900px;                      /* wider card on big screens; on mobile it simply fits the screen */
   margin: 0 auto;                        /* card ko beech mein rakhta hai */
   padding: 6px 14px 10px;
   background: #fff;
@@ -427,3 +427,19 @@ body::before {
 /* Bigger prayer names; two equal centred columns so names and times sit away from the edges */
 table:has(#todayBody) th, table:has(#nextBegin) th, #todayBody td, table:has(#nextBegin) td { width: 50%; text-align: center; }
 #todayBody .pname, #nextPrayer { font-size: 1.25em; }
+
+/* ---------- Small screen fixes (phones and small tablets) ----------
+   Without these rules the monthly table is cut off and long bank numbers hide behind the Copy button. */
+@media (max-width: 800px) {
+  /* Let the table shrink to the screen instead of keeping its 620px minimum width */
+  .month-table { min-width: 0; }
+
+  /* Smaller text and spacing so all 7 columns fit */
+  .month-table th, .month-table td { padding: 8px 1px; font-size: clamp(.62rem, 2.9vw, .95rem); }
+  .month-table .head-beginning { font-size: clamp(.9rem, 4vw, 1.2rem); }
+
+  /* Bank details: label on the first line, value and Copy button on the second line */
+  .bank-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  .bank-label { grid-column: 1 / -1; }
+  .bank-value.big { font-size: clamp(1rem, 5vw, 1.4rem); }
+}
