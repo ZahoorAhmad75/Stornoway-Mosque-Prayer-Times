@@ -698,8 +698,8 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
   // Wait 5 minutes before the first slide
   const FIRST_DELAY = 5;
 
-  // Each of the 3 slides stays for 10 minutes
-  const SLIDE_MINUTES = 10;
+  // Each of the 3 slides stays for 1 minute
+  const SLIDE_MINUTES = 1;
 
   // The slide chosen by the clock the last time we checked
   let lastAutoSlide = 0;
@@ -722,7 +722,7 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
         const passed = (now - times[key]) / 60000 - FIRST_DELAY;
 
         if (passed >= 0 && passed < SLIDE_MINUTES * 3) {
-          // 0-10 minutes = box 1, 10-20 = box 2, 20-30 = box 3
+          // Minute 0-1 = box 1, 1-2 = box 2, 2-3 = box 3, then back to Prayer Information
           return Math.floor(passed / SLIDE_MINUTES) + 1;
         }
       }
@@ -803,4 +803,34 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
   // Check at once (page may open in the middle of a window), then every second
   autoSlide();
   setInterval(autoSlide, 1000);
+})();
+
+/* ========== Fit the text inside the Zikr and Ayatul Kursi cards ========== */
+// What it does: makes the text a little smaller until the Arabic (element "fit-end") is fully visible.
+// Why: phones and laptops have different widths, so one fixed size cannot suit all of them.
+// Without it: on some screens the last lines are hidden and the user has to scroll.
+(function () {
+  // Never go below 70% of the normal size, so the text stays readable
+  const SMALLEST = 0.7;
+
+  function fitCards() {
+    document.querySelectorAll(".zikr-card, .kursi-card").forEach(function (card) {
+      const last = card.querySelector(".fit-end");
+      let size = 1;
+
+      // Start from the normal size every time
+      card.style.setProperty("--fit", size);
+
+      // Reduce by 2% while the Arabic still ends below the visible area
+      while (size > SMALLEST && last.offsetTop + last.offsetHeight > card.clientHeight) {
+        size -= 0.02;
+        card.style.setProperty("--fit", size);
+      }
+    });
+  }
+
+  // Run now, after the Arabic font has loaded, and whenever the screen size changes
+  fitCards();
+  document.fonts.ready.then(fitCards);
+  window.addEventListener("resize", fitCards);
 })();

@@ -537,3 +537,13 @@ table:has(#todayBody) th, table:has(#nextBegin) th, #todayBody td, table:has(#ne
 
 /* All Arabic text: clear, not too tall */
 .arabic { font-family: "Mosque Arabic", "Traditional Arabic", serif; font-weight: 500; font-size: clamp(1.45rem, 5.4vw, 1.85rem); line-height: 2.05; }
+
+/* ========== Fit Zikr and Ayatul Kursi inside the box ========== */
+
+/* Three short zikr in one line (right to left order is not needed, they are read left to right) */
+.zikr-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+
+/* --fit is set by script.js: 1 means normal size, smaller number means smaller text */
+.zikr-card .arabic, .kursi-card .arabic { margin: 0; line-height: 1.8; font-size: calc(clamp(1.3rem, 4.6vw, 1.7rem) * var(--fit, 1)); }
+.zikr-card .meaning { margin: 2px 0; line-height: 1.35; font-size: calc(.9rem * var(--fit, 1)); }
+.slider .slide:not(.info) .zikr-card, .slider .slide:not(.info) .kursi-card { padding-top: 6px; padding-bottom: 6px; }

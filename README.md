@@ -28,10 +28,10 @@ Times are counted from the Beginning time of each prayer (Fajr, Zuhr, Asr, Maghr
 | Time after Beginning | Box shown |
 |---|---|
 | 0 to 5 minutes | Prayer Information |
-| 5 to 15 minutes | Dua After Azan |
-| 15 to 25 minutes | Zikr After Salah |
-| 25 to 35 minutes | Ayatul Kursi |
-| After 35 minutes | Prayer Information |
+| 5 to 6 minutes | Dua After Azan |
+| 6 to 7 minutes | Zikr After Salah |
+| 7 to 8 minutes | Ayatul Kursi |
+| After 8 minutes | Prayer Information |
 
 Visitors can still change boxes by hand. During the automatic period, the timed box returns 5 seconds after the visitor's last action.
 
