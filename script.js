@@ -604,3 +604,203 @@ showToday();                         // Prayer Information aur Next Salaah
 tick();                              // ghari aur countdown pehli baar
 setInterval(tick, 1000);             // ghari aur countdown har 1 second baad
 setInterval(showToday, 15000);       // current namaz ki highlight har 15 second baad dobara jaanchna
+
+
+/* ========== Slider: arrows, dots and finger swipe ==========
+   Without this code only the first box (Prayer Information) could ever be seen. */
+(function () {
+  // The moving line of boxes
+  const track = document.getElementById("sliderTrack");
+
+  // All boxes inside that line
+  const slides = track.querySelectorAll(".slide");
+
+  // The empty place where the dots are added
+  const dotsArea = document.getElementById("dots");
+
+  // Number of the box on screen (0 = Prayer Information)
+  let current = 0;
+
+  // Make one dot for every box
+  slides.forEach(function (slide, index) {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "dot";
+    dot.setAttribute("aria-label", "Show box " + (index + 1));
+
+    // Clicking a dot opens its box
+    dot.addEventListener("click", function () {
+      showSlide(index);
+    });
+
+    dotsArea.appendChild(dot);
+  });
+
+  // Show the box with the given number
+  function showSlide(number) {
+    // After the last box go back to the first one, and the other way round
+    current = (number + slides.length) % slides.length;
+
+    // Move the line left by 100% for each box
+    track.style.transform = "translateX(-" + current * 100 + "%)";
+
+    // Hidden boxes cannot be clicked or reached with the keyboard
+    slides.forEach(function (slide, index) {
+      slide.inert = index !== current;
+    });
+
+    // Every newly opened card starts from the top
+    const card = slides[current].querySelector(".slide-card");
+
+    if (card) {
+      card.scrollTop = 0;
+    }
+
+    // Darken only the dot of the current box
+    dotsArea.querySelectorAll(".dot").forEach(function (dot, index) {
+      dot.classList.toggle("active", index === current);
+    });
+  }
+
+  // Left arrow: previous box
+  document.getElementById("prevSlide").addEventListener("click", function () {
+    showSlide(current - 1);
+  });
+
+  // Right arrow: next box
+  document.getElementById("nextSlide").addEventListener("click", function () {
+    showSlide(current + 1);
+  });
+
+  // Remember where the finger first touched
+  let startX = 0;
+  let startY = 0;
+
+  track.addEventListener("touchstart", function (event) {
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+  }, { passive: true });
+
+  // A sideways swipe of more than 50px changes the box
+  track.addEventListener("touchend", function (event) {
+    const moveX = event.changedTouches[0].clientX - startX;
+    const moveY = event.changedTouches[0].clientY - startY;
+
+    if (Math.abs(moveX) > 50 && Math.abs(moveX) > Math.abs(moveY)) {
+      showSlide(moveX < 0 ? current + 1 : current - 1);
+    }
+  }, { passive: true });
+
+  // ---------- Automatic sliding after each prayer's Beginning time ----------
+  // Minutes after Beginning: 5 to 15 = Dua, 15 to 25 = Zikr, 25 to 35 = Ayatul Kursi.
+  // At all other times the box shows Prayer Information.
+
+  // Wait 5 minutes before the first slide
+  const FIRST_DELAY = 5;
+
+  // Each of the 3 slides stays for 10 minutes
+  const SLIDE_MINUTES = 10;
+
+  // The slide chosen by the clock the last time we checked
+  let lastAutoSlide = 0;
+
+  // Work out which box the clock wants now (0, 1, 2 or 3)
+  function slideForTime(now) {
+    // Today's date in the UK
+    const today = londonParts();
+
+    // Check yesterday too, so a late Isha still works after midnight
+    for (let daysBack = 0; daysBack <= 1; daysBack++) {
+      const date = new Date(Date.UTC(today.y, today.m - 1, today.d - daysBack));
+      const times = getTimes(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+
+      // Only the 5 prayers (Sunrise is not in this list)
+      for (const prayer of PRAYERS) {
+        const key = prayer[0];
+
+        // Minutes passed since this prayer began (60000 = 1 minute)
+        const passed = (now - times[key]) / 60000 - FIRST_DELAY;
+
+        if (passed >= 0 && passed < SLIDE_MINUTES * 3) {
+          // 0-10 minutes = box 1, 10-20 = box 2, 20-30 = box 3
+          return Math.floor(passed / SLIDE_MINUTES) + 1;
+        }
+      }
+    }
+
+    // No prayer window is running: Prayer Information
+    return 0;
+  }
+
+  // Move the box only when the clock's choice changes,
+  // so the arrows and dots still work in between
+  function autoSlide() {
+    const wanted = slideForTime(new Date());
+
+    if (wanted !== lastAutoSlide) {
+      lastAutoSlide = wanted;
+      showSlide(wanted);
+    }
+  }
+
+  // ---------- Return to the timed slide after the user looks at another one ----------
+
+  // Seconds to wait after the user's last touch, click or scroll
+  const RETURN_SECONDS = 5;
+
+  // The waiting timer
+  let returnTimer = null;
+
+  // Start the 5 seconds again every time the user does something in the slider
+  function startReturnTimer() {
+    // Cancel the earlier countdown
+    clearTimeout(returnTimer);
+
+    returnTimer = setTimeout(function () {
+      // Which box does the clock want now?
+      const wanted = slideForTime(new Date());
+
+      // Go back only while a Dua, Zikr or Ayatul Kursi time is running
+      if (wanted !== 0) {
+        showSlide(wanted);
+      }
+    }, RETURN_SECONDS * 1000);
+  }
+
+  // Arrows, dots, swipe, mouse wheel, keyboard and reading (scrolling) all count
+  const sliderBox = document.getElementById("slider");
+
+  ["click", "touchstart", "touchmove", "touchend", "wheel", "keydown", "scroll"].forEach(function (eventName) {
+    // "true" is needed so that scrolling inside a card is noticed too
+    sliderBox.addEventListener(eventName, startReturnTimer, { capture: true, passive: true });
+  });
+
+  // ---------- Keyboard: Left and Right arrow keys ----------
+  document.addEventListener("keydown", function (event) {
+    // Only these two keys, and not together with Alt, Ctrl or the Windows key
+    const isArrow = event.key === "ArrowLeft" || event.key === "ArrowRight";
+
+    if (!isArrow || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    // Stop the page or table from also moving sideways
+    event.preventDefault();
+
+    if (event.key === "ArrowLeft") {
+      showSlide(current - 1);
+    } else {
+      showSlide(current + 1);
+    }
+
+    // Start the 5 second wait again
+    startReturnTimer();
+  });
+
+  // Start with Prayer Information
+  showSlide(0);
+
+  // Check at once (page may open in the middle of a window), then every second
+  autoSlide();
+  setInterval(autoSlide, 1000);
+})();
