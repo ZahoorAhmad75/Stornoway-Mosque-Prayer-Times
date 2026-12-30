@@ -692,14 +692,14 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
   }, { passive: true });
 
   // ---------- Automatic sliding after each prayer's Beginning time ----------
-  // Minutes after Beginning: 5 to 15 = Dua, 15 to 25 = Zikr, 25 to 35 = Ayatul Kursi.
+  // 5 minutes after Beginning: Dua for 30 seconds, then Zikr for 30, then Ayatul Kursi for 30.
   // At all other times the box shows Prayer Information.
 
   // Wait 5 minutes before the first slide
   const FIRST_DELAY = 5;
 
-  // Each of the 3 slides stays for 1 minute
-  const SLIDE_MINUTES = 1;
+  // Each of the 3 slides stays for 30 seconds
+  const SLIDE_SECONDS = 30;
 
   // The slide chosen by the clock the last time we checked
   let lastAutoSlide = 0;
@@ -718,12 +718,12 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
       for (const prayer of PRAYERS) {
         const key = prayer[0];
 
-        // Minutes passed since this prayer began (60000 = 1 minute)
-        const passed = (now - times[key]) / 60000 - FIRST_DELAY;
+        // Seconds passed since the first slide was due (1000 = 1 second, 60 seconds = 1 minute)
+        const passed = (now - times[key]) / 1000 - FIRST_DELAY * 60;
 
-        if (passed >= 0 && passed < SLIDE_MINUTES * 3) {
-          // Minute 0-1 = box 1, 1-2 = box 2, 2-3 = box 3, then back to Prayer Information
-          return Math.floor(passed / SLIDE_MINUTES) + 1;
+        if (passed >= 0 && passed < SLIDE_SECONDS * 3) {
+          // Seconds 0-30 = box 1, 30-60 = box 2, 60-90 = box 3, then back to Prayer Information
+          return Math.floor(passed / SLIDE_SECONDS) + 1;
         }
       }
     }
@@ -732,46 +732,80 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
     return 0;
   }
 
-  // Move the box only when the clock's choice changes,
-  // so the arrows and dots still work in between
+  // ---------- Timed slides, and coming back after the user looks at another box ----------
+
+  // Seconds to wait after a click while a timed slide is running
+  const TIMED_RETURN_SECONDS = 5;
+
+  // Seconds to wait after a click at all other times
+  const NORMAL_RETURN_SECONDS = 10;
+
+  // Number of the Prayer Information box (the first one)
+  const PRAYER_INFO_SLIDE = 0;
+
+  // The waiting timer (null means the user is not looking around)
+  let returnTimer = null;
+
+  // Move the box when the clock's choice changes
   function autoSlide() {
     const wanted = slideForTime(new Date());
 
-    if (wanted !== lastAutoSlide) {
-      lastAutoSlide = wanted;
-      showSlide(wanted);
+    // Nothing to do while the clock's choice stays the same
+    if (wanted === lastAutoSlide) {
+      return;
     }
+
+    // True when the first timed slide (Dua) is just starting
+    const windowJustStarted = lastAutoSlide === PRAYER_INFO_SLIDE;
+
+    // Remember the new choice
+    lastAutoSlide = wanted;
+
+    // If the user is looking at another box, let the return timer do the moving
+    if (returnTimer !== null && !windowJustStarted) {
+      return;
+    }
+
+    // Cancel an old click countdown, so it cannot cut the timed slide short
+    clearTimeout(returnTimer);
+    returnTimer = null;
+
+    showSlide(wanted);
   }
 
-  // ---------- Return to the timed slide after the user looks at another one ----------
-
-  // Seconds to wait after the user's last touch, click or scroll
-  const RETURN_SECONDS = 5;
-
-  // The waiting timer
-  let returnTimer = null;
-
-  // Start the 5 seconds again every time the user does something in the slider
+  // Start the countdown again every time the user does something in the slider
   function startReturnTimer() {
-    // Cancel the earlier countdown
+    // Cancel the earlier countdown, so only the last action counts
     clearTimeout(returnTimer);
 
+    // 5 seconds during a timed slide, otherwise 10 seconds
+    let waitSeconds = NORMAL_RETURN_SECONDS;
+
+    if (slideForTime(new Date()) !== PRAYER_INFO_SLIDE) {
+      waitSeconds = TIMED_RETURN_SECONDS;
+    }
+
+    // Start a new countdown
     returnTimer = setTimeout(function () {
-      // Which box does the clock want now?
+      // The countdown is over
+      returnTimer = null;
+
+      // Ask the clock which box should be on screen now
+      // (the same timed slide, the next one, or Prayer Information)
       const wanted = slideForTime(new Date());
 
-      // Go back only while a Dua, Zikr or Ayatul Kursi time is running
-      if (wanted !== 0) {
+      // Move only if another box is on the screen
+      if (current !== wanted) {
         showSlide(wanted);
       }
-    }, RETURN_SECONDS * 1000);
+    }, waitSeconds * 1000);
   }
 
   // Arrows, dots, swipe, mouse wheel, keyboard and reading (scrolling) all count
   const sliderBox = document.getElementById("slider");
 
-  ["click", "touchstart", "touchmove", "touchend", "wheel", "keydown", "scroll"].forEach(function (eventName) {
-    // "true" is needed so that scrolling inside a card is noticed too
+  ["click", "touchstart", "touchmove", "touchend", "wheel", "keydown", "mousedown"].forEach(function (eventName) {
+    // "capture" notices the action even when it happens inside a card
     sliderBox.addEventListener(eventName, startReturnTimer, { capture: true, passive: true });
   });
 
@@ -793,7 +827,7 @@ setInterval(showToday, 15000);       // current namaz ki highlight har 15 second
       showSlide(current + 1);
     }
 
-    // Start the 5 second wait again
+    // Start the return countdown again
     startReturnTimer();
   });
 

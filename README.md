@@ -11,7 +11,8 @@ https://zahoorahmad75.github.io/Stornoway-Mosque-Prayer-Times/
 - Today's prayer beginning times, taken from the mosque's prayer timetable, with a live 12-hour clock
 - Slider with 4 boxes: Prayer Information, Dua After Azan, Zikr After Salah and Ayatul Kursi
 - Left and right arrows, gold dots and finger swipe to move between the boxes
-- Automatic sliding after each of the 5 daily prayers begins
+- Automatic sliding after each of the 5 daily prayers begins (30 seconds per box)
+- Returns to the correct box on its own after a visitor moves left or right
 - Next Salaah box with a live countdown to the next prayer
 - Jumah (Friday) jamaat time, with a note that facilities are also available for women
 - The current prayer row is highlighted only while its time is running
@@ -19,7 +20,7 @@ https://zahoorahmad75.github.io/Stornoway-Mosque-Prayer-Times/
 - Monthly prayer timetable with month selector buttons
 - Download the selected month as a PDF and share it from a phone
 - Donations section with a contact email, and a location (map) button
-- Responsive layout for desktop and mobile
+- Responsive layout for mobile, tablet, laptop and large screens
 
 ## Automatic Slider Timing
 
@@ -27,13 +28,16 @@ Times are counted from the Beginning time of each prayer (Fajr, Zuhr, Asr, Maghr
 
 | Time after Beginning | Box shown |
 |---|---|
-| 0 to 5 minutes | Prayer Information |
-| 5 to 6 minutes | Dua After Azan |
-| 6 to 7 minutes | Zikr After Salah |
-| 7 to 8 minutes | Ayatul Kursi |
-| After 8 minutes | Prayer Information |
+| 0:00 to 5:00 | Prayer Information |
+| 5:00 to 5:30 | Dua After Azan |
+| 5:30 to 6:00 | Zikr After Salah |
+| 6:00 to 6:30 | Ayatul Kursi |
+| After 6:30 | Prayer Information |
 
-Visitors can still change boxes by hand. During the automatic period, the timed box returns 5 seconds after the visitor's last action.
+## When a Visitor Changes the Box
+
+- **During a timed box:** 5 seconds after the visitor's last action, the box whose time is running comes back. The 30-second timing keeps counting meanwhile, so it may be the next box.
+- **At all other times:** 10 seconds after the last action, Prayer Information comes back.
 
 ## Sources of the Religious Text
 
@@ -72,7 +76,7 @@ Only the Jumah jamaat time is shown. Please confirm times with the mosque. The m
 
 1. To change prayer times, edit `NORMAL_YEAR` or `LEAP_YEAR` in `script.js`.
 2. To change the Jumah time, edit `JUMAH_GMT` or `JUMAH_BST` in `script.js`.
-3. To change the slider timing, edit `FIRST_DELAY`, `SLIDE_MINUTES` or `RETURN_SECONDS` in `script.js`.
+3. To change the slider timing, edit `FIRST_DELAY` (minutes), `SLIDE_SECONDS`, `TIMED_RETURN_SECONDS` or `NORMAL_RETURN_SECONDS` in `script.js`.
 4. To change the dua, zikr or hadith text, edit `index.html`.
 5. Commit and push the change to the `main` branch.
 6. GitHub Pages updates the live website in 1 to 2 minutes.

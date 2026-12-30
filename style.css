@@ -547,3 +547,34 @@ table:has(#todayBody) th, table:has(#nextBegin) th, #todayBody td, table:has(#ne
 .zikr-card .arabic, .kursi-card .arabic { margin: 0; line-height: 1.8; font-size: calc(clamp(1.3rem, 4.6vw, 1.7rem) * var(--fit, 1)); }
 .zikr-card .meaning { margin: 2px 0; line-height: 1.35; font-size: calc(.9rem * var(--fit, 1)); }
 .slider .slide:not(.info) .zikr-card, .slider .slide:not(.info) .kursi-card { padding-top: 6px; padding-bottom: 6px; }
+
+/* ========== Mobile and tablet fixes (screens narrower than 1200px) ========== */
+
+/* Keep the scroll line inside the rounded corners of the cream card */
+.slide-card::-webkit-scrollbar { width: 5px; }
+
+/* The margin stops the line before it reaches the round top and bottom corners */
+.slide-card::-webkit-scrollbar-track { margin: 18px 0; background: transparent; }
+
+/* The moving part of the scroll line */
+.slide-card::-webkit-scrollbar-thumb { background: rgba(20, 99, 42, .45); border-radius: 10px; }
+
+@media (max-width: 1199px) {
+
+  /* Stack the heading, date, clock and cream card from top to bottom */
+  .slider .slide.info { display: flex; flex-direction: column; }
+
+  /* The cream card takes all the leftover height, so no empty gap stays below */
+  .slider .slide.info .light-card { flex: 1; display: flex; flex-direction: column; }
+
+  /* The prayer rows share the extra height equally */
+  .slider .slide.info .today-table { flex: 1; width: 100%; }
+
+  /* Sun Rise and Sunset stay at the bottom of the card */
+  .slider .slide.info .sun-bar { margin-top: auto; }
+}
+
+/* ========== Prayer names a little bolder ========== */
+
+/* Only the prayer name; the highlighted current prayer stays extra bold */
+.today-table tr:not(.now) td.pname { font-weight: 700; }
