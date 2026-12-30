@@ -578,3 +578,9 @@ table:has(#todayBody) th, table:has(#nextBegin) th, #todayBody td, table:has(#ne
 
 /* Only the prayer name; the highlighted current prayer stays extra bold */
 .today-table tr:not(.now) td.pname { font-weight: 700; }
+
+/* ========== Headings a little bolder than the prayer names ========== */
+
+/* "Prayer Information" and the "Prayer" / "Beginning" column headings */
+.slider .slide.info h2,
+.slider .slide.info .today-table th { font-weight: 800; }
